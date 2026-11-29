@@ -7,7 +7,7 @@ from django.views.decorators.cache import never_cache
 from django.template.loader import render_to_string
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Song, Membership, Part, Revision
+from .models import Song, Membership, Part, Revision, AuditEvent
 from .forms import JoinForm, SongForm, AgreementForm
 from .policy import AGREEMENT_VERSION, FELLOWSHIP_TEXT, LICENSE_TEXT
 from .workflow import role, can_edit, count, act
@@ -23,6 +23,7 @@ def join(request):
         with transaction.atomic():
             user=form.save()
             Membership.objects.create(user=user,interests=', '.join(form.cleaned_data['interests']),testimony=form.cleaned_data['testimony'],experience=form.cleaned_data['experience'], agreement_version=AGREEMENT_VERSION, agreement_accepted_at=timezone.now())
+            AuditEvent.objects.create(actor=user, action='membership_requested')
         messages.success(request,'Your request has been received. You can sign in now; contributions become available after administrator approval.')
         return redirect('login')
     return render(request,'songs/form.html',{'form':form,'heading':'Join the writing table','intro':'Tell us a little about yourself. An administrator will review your request before you can contribute.'})
@@ -38,6 +39,7 @@ def create(request):
             song.author=request.user
             song.save()
             for kind in ('concept','lyrics','tune'): Part.objects.create(song=song,kind=kind)
+            AuditEvent.objects.create(actor=request.user, song=song, action='song_created', revision=song.revision)
         return redirect('detail',pk=song.pk)
     return render(request,'songs/form.html',{'form':form,'heading':'Begin a new song','intro':'Start with a title. Concept, lyrics and melody can develop alongside each other.'})
 
@@ -92,12 +94,22 @@ def agreement(request):
     form = AgreementForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         membership = get_object_or_404(Membership, user=request.user)
-        membership.agreement_version = AGREEMENT_VERSION
-        membership.agreement_accepted_at = timezone.now()
-        membership.save(update_fields=['agreement_version', 'agreement_accepted_at'])
+        with transaction.atomic():
+            membership.agreement_version = AGREEMENT_VERSION
+            membership.agreement_accepted_at = timezone.now()
+            membership.save(update_fields=['agreement_version', 'agreement_accepted_at'])
+            AuditEvent.objects.create(actor=request.user, action='agreement_accepted')
         messages.success(request, 'Thank you. Your agreement has been recorded for future contributions.')
         return redirect('index')
     return render(request, 'songs/form.html', {'form':form, 'heading':'Writing in fellowship', 'intro':'Please read this provisional agreement before making new contributions. Existing material is not automatically relicensed.'})
+
+@login_required
+def account(request):
+    membership = getattr(request.user, 'membership', None)
+    return render(request, 'songs/account.html', {
+        'membership': membership,
+        'role_label': membership.get_role_display() if membership else 'Member',
+    })
 
 def licensing(request):
     return render(request, 'songs/licensing.html', {'fellowship':FELLOWSHIP_TEXT, 'licensing_text':LICENSE_TEXT})
