@@ -335,7 +335,7 @@
         commentForm.elements.body.value='';commentForm.elements.anchor.value='';commentForm.elements.recording.value='';
         commentForm.elements.part_revision.value='';
         commentForm.dispatchEvent(new Event('audio:uploaded'));
-        status.textContent='Your thought has been shared.';applyState(state);
+        status.textContent='Your comment has been shared.';applyState(state);
       } catch(error) {status.textContent=error.message;}
       finally {commentBusy=false;commentForm.querySelectorAll('input,textarea,select').forEach(control=>control.disabled=false);commentForm.querySelector('button[type=submit]').disabled=false;commentForm.dispatchEvent(new Event('audio:upload-finished'));}
     });

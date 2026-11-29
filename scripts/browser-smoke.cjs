@@ -45,7 +45,7 @@ if(!base) throw new Error('Run this through scripts/browser_smoke.py against its
  assert(await page.locator('.comment-composer').evaluate(el=>el.open));
  console.log('PASS selected text starts a quoted comment and focuses composer');
  await page.locator('#comment-form [name=body]').fill('Could this phrase return in the chorus?');
- await page.getByRole('button',{name:'Share thought'}).click();
+ await page.getByRole('button',{name:'Share comment'}).click();
  await other.waitForFunction(()=>document.querySelector('#comment-list').textContent.includes('Could this phrase'));
  await other.waitForFunction(()=>document.querySelector('#part-lyrics mark')?.textContent==='morning light');
  await other.locator('#part-lyrics mark').click();
@@ -116,8 +116,8 @@ if(!base) throw new Error('Run this through scripts/browser_smoke.py against its
  assert.equal(bytes.status(),206);assert.equal((await bytes.body()).length,44);
  console.log('PASS tune recording upload, live player, playable metadata and seeking');
  await other.locator('#comment-recording-file').setInputFiles(wavFile());
- await other.getByRole('button',{name:'Share thought'}).click();
- await other.waitForFunction(()=>document.querySelector('#comment-status').textContent==='Your thought has been shared.');
+ await other.getByRole('button',{name:'Share comment'}).click();
+ await other.waitForFunction(()=>document.querySelector('#comment-status').textContent==='Your comment has been shared.');
  await page.waitForFunction(()=>document.querySelector('#comment-list audio'));
  const commentAudio=page.locator('#comment-list audio').first();
  await commentAudio.evaluate(el=>{el.preload='metadata';el.load();window.recordingUnderTest=el;});
@@ -126,7 +126,7 @@ if(!base) throw new Error('Run this through scripts/browser_smoke.py against its
  await commentAudio.evaluate(el=>el.play());
  await page.waitForFunction(()=>window.recordingUnderTest.currentTime>0 && !window.recordingUnderTest.paused);
  await other.locator('#comment-form [name=body]').fill('A new comment while the recording remains available.');
- await other.getByRole('button',{name:'Share thought'}).click();
+ await other.getByRole('button',{name:'Share comment'}).click();
  await page.waitForFunction(()=>document.querySelector('#comment-list').textContent.includes('A new comment while'));
  assert(await page.evaluate(()=>window.recordingUnderTest===document.querySelector('#comment-list audio') && window.recordingUnderTest.isConnected && !window.recordingUnderTest.paused));
  await page.locator('.tune-recording audio').evaluate(el=>el.play());
@@ -135,7 +135,7 @@ if(!base) throw new Error('Run this through scripts/browser_smoke.py against its
  // Invalid attachments keep the selected file and the typed comment for correction.
  await other.locator('#comment-form [name=body]').fill('Keep this draft if the upload fails.');
  await other.locator('#comment-recording-file').setInputFiles({name:'bad.wav',mimeType:'audio/wav',buffer:Buffer.from('not audio')});
- await other.getByRole('button',{name:'Share thought'}).click();
+ await other.getByRole('button',{name:'Share comment'}).click();
  await other.waitForFunction(()=>document.querySelector('#comment-status').textContent.includes('valid recording'));
  assert.equal(await other.locator('#comment-form [name=body]').inputValue(),'Keep this draft if the upload fails.');
  assert.equal(await other.locator('#comment-recording-file').evaluate(el=>el.files.length),1);
@@ -186,7 +186,7 @@ if(!base) throw new Error('Run this through scripts/browser_smoke.py against its
  await commentMic.locator('[data-cancel]').click();
  assert.equal(await page.locator('#comment-recording-file').evaluate(el=>el.files[0].name),priorTake);
  assert(await page.evaluate(()=>window.testMicrophoneStreams.every(stream=>stream.getTracks().every(track=>track.readyState==='ended'))));
- await page.getByRole('button',{name:'Share thought'}).click();
+ await page.getByRole('button',{name:'Share comment'}).click();
  await page.waitForFunction(count=>document.querySelectorAll('#comment-list [data-comment]').length>count,commentsBefore);
  assert.equal(await commentMic.locator('.microphone-preview').isVisible(),false);
  console.log('PASS recorded audio-only comment and cancelled retake keeps prior take');

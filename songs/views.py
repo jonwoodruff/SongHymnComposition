@@ -15,7 +15,10 @@ from .workflow import role, can_edit, count, act
 def index(request):
     songs=Song.objects.select_related('author').order_by('-updated')
     if request.GET.get('stage') in ('draft','frozen','published'): songs=songs.filter(stage=request.GET['stage'])
-    return render(request,'songs/index.html',{'songs':songs,'can_create':role(request.user) in ('contributor','reviewer')})
+    return render(request,'songs/index.html',{'songs':songs,'can_create':role(request.user) in ('contributor','reviewer'), 'songbook':request.GET.get('stage') == 'published'})
+
+def hymn_guide(request):
+    return render(request, 'songs/hymn_guide.html')
 
 def join(request):
     form=JoinForm(request.POST or None)
@@ -26,7 +29,7 @@ def join(request):
             AuditEvent.objects.create(actor=user, action='membership_requested')
         messages.success(request,'Your request has been received. You can sign in now; contributions become available after administrator approval.')
         return redirect('login')
-    return render(request,'songs/form.html',{'form':form,'heading':'Join the writing table','intro':'Tell us a little about yourself. An administrator will review your request before you can contribute.'})
+    return render(request,'songs/form.html',{'form':form,'heading':'Request to contribute','intro':'Share a little of your testimony and how you would like to help. An administrator will review your request before you can contribute.', 'show_hymn_guide':True, 'submit_label':'Send membership request'})
 
 @login_required
 def create(request):
@@ -41,7 +44,7 @@ def create(request):
             for kind in ('concept','lyrics','tune'): Part.objects.create(song=song,kind=kind)
             AuditEvent.objects.create(actor=request.user, song=song, action='song_created', revision=song.revision)
         return redirect('detail',pk=song.pk)
-    return render(request,'songs/form.html',{'form':form,'heading':'Begin a new song','intro':'Start with a title. Concept, lyrics and melody can develop alongside each other.'})
+    return render(request,'songs/form.html',{'form':form,'heading':'Begin a hymn or spiritual song','intro':'Give your composition a working title. You can develop its foundation, words, and tune alongside one another.', 'submit_label':'Begin composition'})
 
 @never_cache
 def detail(request,pk):
@@ -101,7 +104,7 @@ def agreement(request):
             AuditEvent.objects.create(actor=request.user, action='agreement_accepted')
         messages.success(request, 'Thank you. Your agreement has been recorded for future contributions.')
         return redirect('index')
-    return render(request, 'songs/form.html', {'form':form, 'heading':'Writing in fellowship', 'intro':'Please read this provisional agreement before making new contributions. Existing material is not automatically relicensed.'})
+    return render(request, 'songs/form.html', {'form':form, 'heading':'Writing in fellowship', 'intro':'Please read the fellowship and sharing agreement before making your next contribution.', 'submit_label':'Accept agreement'})
 
 @login_required
 def account(request):

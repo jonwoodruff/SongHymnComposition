@@ -1,1 +1,40 @@
-{% extends 'songs/base.html' %}{% block content %}<section class="hero"><p class="eyebrow" data-i18n="writing-table-title">THE WRITING TABLE</p><h1 data-i18n="hero-title">Songs to be<br>sung together.</h1><p class="lead" data-i18n="hero-body">A place to shape a thought, find a melody, and give words to our faith. Come and see what is taking shape.</p>{% if can_create %}<a class="button" href="{% url 'create' %}" data-i18n="begin-song">＋ Begin a song</a>{% else %}<a class="button" href="{% url 'join' %}" data-i18n="take-seat">Take a seat at the table</a>{% endif %}</section><div class="section-heading"><h2 data-i18n="from-first-thought">From first thought to shared song</h2><span data-count="{{ songs|length }}" data-i18n="compositions-count">{{ songs|length }} compositions</span></div><nav class="filters"><a href="/" data-i18n="all-compositions">All compositions</a><a href="/?stage=draft" data-i18n="in-development">In development</a><a href="/?stage=frozen" data-i18n="frozen-review">Frozen review</a><a href="/?stage=published" data-i18n="published">Published</a></nav><div class="grid">{% for song in songs %}<a class="card" href="{% url 'detail' song.pk %}"><span class="badge">{{ song.get_stage_display }}</span><h2>{{ song.title }}</h2><p>Started by {{ song.author.username }}</p><p class="muted">View composition & discussion →</p></a>{% empty %}<div class="empty"><h2 data-i18n="empty-title">The first song begins with a thought.</h2><p data-i18n="empty-copy">There are no compositions here yet. Approved contributors can begin one.</p></div>{% endfor %}</div>{% endblock %}
+{% extends 'songs/base.html' %}
+{% block title %}{% if songbook %}Songbook{% else %}Compositions{% endif %} · Song &amp; Hymn{% endblock %}
+{% block content %}
+<section class="hero">
+  {% if songbook %}
+  <h1 data-i18n="songbook">Songbook</h1>
+  <p class="lead" data-i18n="songbook-intro">Published hymns and spiritual songs to sing together.</p>
+  {% else %}
+  <p class="eyebrow" data-i18n="compositions-nav">Compositions</p>
+  <h1 data-i18n="hero-title">Hymns and spiritual songs</h1>
+  <p class="lead" data-i18n="hero-body">We write from what we have seen and experienced of Christ, seeking words that are true and poetic and tunes we can sing together.</p>
+  {% if can_create %}
+  <a class="button" href="{% url 'create' %}" data-i18n="begin-song">＋ Begin a hymn</a>
+  {% elif not user.is_authenticated %}
+  <a class="button" href="{% url 'join' %}" data-i18n="request-contribute">Request to contribute</a>
+  {% endif %}
+  {% endif %}
+</section>
+<div class="section-heading">
+  <h2 data-i18n="browse-compositions">Browse compositions</h2>
+  <span data-count="{{ songs|length }}" data-i18n="compositions-count">{{ songs|length }} compositions</span>
+</div>
+<nav class="filters" aria-label="Composition stages">
+  <a href="/" data-i18n="all-compositions">All compositions</a>
+  <a href="/?stage=draft" data-i18n="in-development">In development</a>
+  <a href="/?stage=frozen" data-i18n="frozen-review">Frozen review</a>
+  <a href="/?stage=published" data-i18n="published">Published</a>
+</nav>
+<div class="grid">
+  {% for song in songs %}
+  <a class="card" href="{% url 'detail' song.pk %}">
+    <span class="badge">{{ song.get_stage_display }}</span>
+    <h2>{{ song.title }}</h2>
+    <p>Begun by {{ song.author.username }}</p>
+  </a>
+  {% empty %}
+  <div class="empty"><p data-i18n="empty-copy">There are no compositions in this view yet.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

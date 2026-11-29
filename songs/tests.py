@@ -136,7 +136,7 @@ class WorkflowTests(TestCase):
         response=client.post(f'/songs/{self.song.pk}/',{'action':'sign','song_revision':'1'})
         self.assertEqual(response.status_code,403)
     def test_membership_request_does_not_grant_requested_role(self):
-        response=self.client.post('/join/',{'username':'applicant','email':'test@example.com','interests':['review'],'testimony':'My testimony','experience':'My experience','password1':'Long-test-password-2026','password2':'Long-test-password-2026','fellowship':'on','licensing':'on'})
+        response=self.client.post('/join/',{'username':'applicant','email':'test@example.com','interests':['review'],'testimony':'My testimony','experience':'My experience','hymn_guide_read':'on','password1':'Long-test-password-2026','password2':'Long-test-password-2026','fellowship':'on','licensing':'on'})
         self.assertEqual(response.status_code,302)
         self.assertEqual(Membership.objects.get(user__username='applicant').role,'pending')
         self.assertTrue(AuditEvent.objects.filter(actor__username='applicant', action='membership_requested').exists())
@@ -266,14 +266,24 @@ class WorkflowTests(TestCase):
             self.do(self.commenter,'comment',scope='lyrics',body='Old selection',part_revision='1')
         self.assertEqual(self.song.comments.count(),1)
 
-    def test_signup_requires_both_agreements(self):
+    def test_hymn_guide_is_public(self):
+        response = self.client.get('/hymn-guide/')
+        self.assertContains(response, '<h1>Hymn Composition</h1>', html=True)
+        for anchor in ('foundation', 'content', 'mechanics', 'tune', 'composing'):
+            self.assertContains(response, f'id="{anchor}"')
+
+    def test_signup_requires_guide_and_agreements(self):
         payload={'username':'noagreement','email':'a@example.com','interests':['compose'],
             'testimony':'Testimony','experience':'Singing','password1':'Long-test-password-2026','password2':'Long-test-password-2026'}
         response=self.client.post('/join/',payload)
         self.assertEqual(response.status_code,200)
         self.assertFalse(User.objects.filter(username='noagreement').exists())
         payload.update(fellowship='on',licensing='on')
-        self.client.post('/join/',payload)
+        response = self.client.post('/join/', payload)
+        self.assertContains(response, 'href="/hymn-guide/"')
+        self.assertFalse(User.objects.filter(username='noagreement').exists())
+        payload['hymn_guide_read'] = 'on'
+        self.assertRedirects(self.client.post('/join/', payload), '/accounts/login/')
         member=Membership.objects.get(user__username='noagreement')
         self.assertEqual(member.agreement_version,AGREEMENT_VERSION)
         self.assertIsNotNone(member.agreement_accepted_at)

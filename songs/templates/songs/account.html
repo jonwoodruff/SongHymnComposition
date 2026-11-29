@@ -92,7 +92,7 @@
     <div class="account-title-wrap">
       <p class="eyebrow">Account</p>
       <h1 class="account-title" id="account-title">{{ user.username }}</h1>
-      <p class="account-subtitle">Member profile and account status</p>
+      <p class="account-subtitle">Membership and account details</p>
     </div>
     <a class="button quiet" href="{% url 'logout' %}">Sign out</a>
   </div>
@@ -117,6 +117,6 @@
     <a class="button quiet" href="/">Edit profile</a>
   </div>
 
-  <p class="muted-note">You are signed in and ready to continue writing together.</p>
+  <p class="muted-note"><a href="{% url 'hymn_guide' %}">Hymn Composition guide</a></p>
 </section>
 {% endblock %}

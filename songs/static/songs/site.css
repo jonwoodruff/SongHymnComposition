@@ -9,3 +9,7 @@
 
 button:not(:disabled):hover,button:not(:disabled):focus-visible,.button:hover,.button:focus-visible{background:var(--button-hover-bg);border-color:var(--button-hover-border);color:var(--ink)}button:focus-visible,.button:focus-visible,input[type=file]:focus-visible{outline:2px solid var(--ink);outline-offset:3px}input[type=file]::file-selector-button{font:inherit;cursor:pointer;padding:7px 12px;margin-right:10px;border:1px solid transparent;border-radius:18px;background:var(--ink);color:white}input[type=file]:not(:disabled):hover::file-selector-button,input[type=file]:focus-visible::file-selector-button{background:var(--button-hover-bg);border-color:var(--button-hover-border);color:var(--ink)}@media(prefers-reduced-motion:reduce){button,.button{transition:none}}
 .bar-maker-panel{margin:16px 0}.bar-maker-panel bar-maker{margin:14px 0}.bar-maker-panel .append-snippet{margin:10px 0}.snippet-status,.playback-error{font-size:13px}.playback-error{color:#9f352c}
+.hymn-guide h2 { margin-top: 2rem; scroll-margin-top: 1rem; }
+.guide-example-source { display: block; font-size: .85em; font-weight: normal; }
+.guide-example { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 1.5rem; }
+.guide-example th, .guide-example td { border: 1px solid var(--line); padding: .65rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }

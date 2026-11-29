@@ -1,1 +1,20 @@
-{% extends 'songs/base.html' %}{% block content %}<section class="narrow"><p class="eyebrow">SONG & HYMN</p><h1>{{ heading }}</h1><p>{{ intro }}</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Submit</button></form></section>{% endblock %}
+{% extends 'songs/base.html' %}
+{% block title %}{{ heading }} · Song &amp; Hymn{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>{{ heading }}</h1>
+  <p>{{ intro }}</p>
+  {% if show_hymn_guide %}
+  <section class="panel" aria-labelledby="signup-guide-heading">
+    <h2 id="signup-guide-heading">Hymn Composition</h2>
+    <p>Our starting point is a vision and experience of Christ. The guide explains how that experience can find expression in words that are true and poetic, and in a tune others can sing.</p>
+    <p>Please <a href="{% url 'hymn_guide' %}" target="_blank" rel="noopener">read the Hymn Composition guide (opens in a new tab)</a> before sending your request.</p>
+  </section>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button>{{ submit_label }}</button>
+  </form>
+</section>
+{% endblock %}
