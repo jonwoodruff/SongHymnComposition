@@ -1,0 +1,122 @@
+{% extends 'songs/base.html' %}
+{% block content %}
+<style>
+  .account-shell {
+    max-width: 860px;
+    margin: 24px auto 0;
+    padding: 0 16px 32px;
+  }
+  .account-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 0 0 22px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 22px;
+  }
+  .account-title-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+  .account-title {
+    margin: 8px 0 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+  .account-subtitle {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .account-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .account-field {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.25);
+    padding: 16px 18px;
+  }
+  .account-field label {
+    display: block;
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .account-field value {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 600;
+    word-break: break-word;
+  }
+  .account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .button,
+  .button.quiet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 14px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .muted-note {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  @media (max-width: 640px) {
+    .account-header {
+      align-items: flex-start;
+    }
+  }
+</style>
+
+<section class="account-shell" aria-labelledby="account-title">
+  <div class="account-header">
+    <div class="account-title-wrap">
+      <p class="eyebrow">Account</p>
+      <h1 class="account-title" id="account-title">{{ user.username }}</h1>
+      <p class="account-subtitle">Member profile and account status</p>
+    </div>
+    <a class="button quiet" href="{% url 'logout' %}">Sign out</a>
+  </div>
+
+  <div class="account-grid">
+    <div class="account-field">
+      <label>Username</label>
+      <value>{{ user.username }}</value>
+    </div>
+    <div class="account-field">
+      <label>Email</label>
+      <value>{{ user.email|default:'Not provided' }}</value>
+    </div>
+    <div class="account-field">
+      <label>Role</label>
+      <value>{{ role_label }}</value>
+    </div>
+  </div>
+
+  <div class="account-actions">
+    <a class="button" href="/">Back to Songbook</a>
+    <a class="button quiet" href="/">Edit profile</a>
+  </div>
+
+  <p class="muted-note">You are signed in and ready to continue writing together.</p>
+</section>
+{% endblock %}

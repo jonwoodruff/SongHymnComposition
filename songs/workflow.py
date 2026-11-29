@@ -2,7 +2,7 @@ from datetime import timedelta
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
-from .models import Song, Approval, Revision, EditLock, Membership
+from .models import Song, Approval, Revision, EditLock, Membership, AuditEvent
 from .policy import AGREEMENT_VERSION
 from .audio import store_recording
 
@@ -21,6 +21,9 @@ def count(song, scope, revision, exclude_author=False):
     qs = song.approvals.filter(scope=scope, revision=revision, user__is_active=True, user__membership__role='reviewer')
     if exclude_author: qs = qs.exclude(user_id=song.author_id)
     return qs.count()
+
+def log_activity(user, song, action, scope='', revision=None):
+    AuditEvent.objects.create(actor=user, song=song, action=action, scope=scope, revision=revision)
 
 def act(user, song_id, action, data, files=None):
     pending_files = []
@@ -73,6 +76,7 @@ def _act(user, song_id, action, data, files, pending_files):
         song.revision += 1
         song.author_signed = False
         song.save()
+        log_activity(user, song, 'section_updated', part.kind, part.revision)
         if action == 'autosave':
             EditLock.objects.update_or_create(part=part, defaults={'user': user, 'expires': timezone.now()+timedelta(seconds=30)})
         elif lock:
@@ -98,6 +102,8 @@ def _act(user, song_id, action, data, files, pending_files):
         song.revision += 1
         song.author_signed = False
         song.save()
+        log_activity(user, song, 'recording_uploaded' if action == 'recording' else 'recording_removed',
+                     part.kind, part.revision)
     elif action == 'license':
         require(song.stage == 'draft' and song.author_id == user.pk,
                 'Only the author can offer an existing draft under the composition licence.')
@@ -116,6 +122,7 @@ def _act(user, song_id, action, data, files, pending_files):
             song.revision += 1
             song.author_signed = False
             song.save()
+            log_activity(user, song, 'section_licensed', part.kind, part.revision)
     elif action == 'comment':
         scope = data.get('scope')
         require(scope in ('concept','lyrics','tune','review'), 'Choose a valid discussion area.')
@@ -127,10 +134,13 @@ def _act(user, song_id, action, data, files, pending_files):
             require(str(rev) == data['part_revision'], 'This section changed while you were commenting. Your comment is still in the form; select the phrase again.')
         recording = store_recording(upload, song, user, pending_files) if upload is not None else None
         song.comments.create(user=user, scope=scope, revision=rev, anchor=data.get('anchor','')[:500], body=body, license_code='CC-BY-4.0', recording=recording)
+        log_activity(user, song, 'comment_added', scope, rev)
     elif action == 'sign':
         require(song.stage == 'draft' and song.author_id == user.pk, 'Only the author can sign off a draft.')
-        song.author_signed = True
-        song.save()
+        if not song.author_signed:
+            song.author_signed = True
+            song.save()
+            log_activity(user, song, 'author_signed', revision=song.revision)
     elif action == 'approve':
         if r != 'reviewer': raise PermissionDenied
         scope = data.get('scope')
@@ -142,7 +152,9 @@ def _act(user, song_id, action, data, files, pending_files):
         else:
             require(song.stage == 'frozen' and scope == 'publish' and user.pk != song.author_id, 'Publication requires independent experienced reviewers.')
             rev = song.revision
-        Approval.objects.get_or_create(song=song,user=user,scope=scope,revision=rev)
+        _, created = Approval.objects.get_or_create(song=song,user=user,scope=scope,revision=rev)
+        if created:
+            log_activity(user, song, 'approval_added', scope, rev)
     elif action == 'freeze':
         require(user.pk == song.author_id or r == 'reviewer', 'Only the author or an experienced reviewer can freeze a draft.')
         require(song.stage == 'draft' and song.author_signed, 'The author must sign off first.')
@@ -150,6 +162,7 @@ def _act(user, song_id, action, data, files, pending_files):
         song.stage='frozen'
         song.save()
         EditLock.objects.filter(part__song=song).delete()
+        log_activity(user, song, 'song_frozen', revision=song.revision)
     elif action == 'publish':
         if r != 'reviewer': raise PermissionDenied
         require(song.stage=='frozen' and count(song,'publish',song.revision,True)>=5, 'Five independent experienced approvals are required for this revision.')
@@ -159,14 +172,19 @@ def _act(user, song_id, action, data, files, pending_files):
         song.publication_license_code='CC-BY-ND-4.0'
         song.stage='published'
         song.save()
+        log_activity(user, song, 'song_published', revision=song.revision)
     elif action == 'request_rework':
         require(song.stage=='frozen' and user.pk==song.author_id, 'Only the author can request rework during frozen review.')
-        song.rework_requested=True
-        song.save()
+        if not song.rework_requested:
+            song.rework_requested=True
+            song.save()
+            log_activity(user, song, 'rework_requested', revision=song.revision)
     elif action == 'return':
         if r != 'reviewer': raise PermissionDenied
         require(song.stage=='frozen' and song.rework_requested, 'The author must request rework first.')
-        Approval.objects.get_or_create(song=song,user=user,scope='return',revision=song.revision)
+        _, created = Approval.objects.get_or_create(song=song,user=user,scope='return',revision=song.revision)
+        if created:
+            log_activity(user, song, 'rework_approved', revision=song.revision)
         if count(song,'return',song.revision)>=2:
             song.stage='draft'
             song.revision+=1
@@ -174,4 +192,5 @@ def _act(user, song_id, action, data, files, pending_files):
             song.rework_requested=False
             song.approvals.all().delete()
             song.save()
+            log_activity(user, song, 'song_returned', revision=song.revision)
     else: raise ValidationError('Unknown action.')

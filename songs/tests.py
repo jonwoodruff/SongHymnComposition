@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError, PermissionDenied
 from django.utils import timezone
 from datetime import timedelta
-from .models import Song, Part, Membership, Approval, EditLock
+from .models import Song, Part, Membership, Approval, EditLock, AuditEvent
 from .workflow import act, count
 from .policy import AGREEMENT_VERSION
 
@@ -99,6 +99,38 @@ class WorkflowTests(TestCase):
             self.assertNotContains(response,'Private testimony')
         self.client.force_login(self.author)
         self.assertEqual(self.client.get(f'/songs/{self.song.pk}/').status_code,200)
+
+    def test_account_page_loads_for_authenticated_user(self):
+        self.client.force_login(self.author)
+        response = self.client.get('/account/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.author.username)
+        self.assertContains(response, 'Account')
+
+    def test_account_page_handles_user_without_membership(self):
+        user = User.objects.create_user('standalone', password='test-pass-2026')
+        self.client.force_login(user)
+        response = self.client.get('/account/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Member')
+
+    def test_audit_history_records_changes_and_is_visible_to_admin(self):
+        self.do(self.author, 'save', scope='lyrics', revision='1', content='Updated lyrics')
+        self.do(self.commenter, 'comment', scope='lyrics', body='A helpful note')
+        self.do(self.reviewers[0], 'approve', scope='lyrics')
+
+        events = AuditEvent.objects.filter(song=self.song)
+        self.assertTrue(events.filter(actor=self.author, action='section_updated', scope='lyrics', revision=2).exists())
+        self.assertTrue(events.filter(actor=self.commenter, action='comment_added', scope='lyrics', revision=1).exists())
+        self.assertTrue(events.filter(actor=self.reviewers[0], action='approval_added', scope='lyrics', revision=2).exists())
+
+        admin_user = User.objects.create_superuser('jonathan', 'jonathan@example.com', 'test-pass-2026')
+        self.client.force_login(admin_user)
+        response = self.client.get('/admin/songs/auditevent/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Song section updated')
+        self.assertContains(response, 'commenter')
+
     def test_csrf_protected(self):
         client=Client(enforce_csrf_checks=True);client.force_login(self.author)
         response=client.post(f'/songs/{self.song.pk}/',{'action':'sign','song_revision':'1'})
@@ -107,6 +139,7 @@ class WorkflowTests(TestCase):
         response=self.client.post('/join/',{'username':'applicant','email':'test@example.com','interests':['review'],'testimony':'My testimony','experience':'My experience','password1':'Long-test-password-2026','password2':'Long-test-password-2026','fellowship':'on','licensing':'on'})
         self.assertEqual(response.status_code,302)
         self.assertEqual(Membership.objects.get(user__username='applicant').role,'pending')
+        self.assertTrue(AuditEvent.objects.filter(actor__username='applicant', action='membership_requested').exists())
     def test_demoted_reviewers_no_longer_count(self):
         self.do(self.reviewers[0],'approve',scope='concept')
         Membership.objects.filter(user=self.reviewers[0]).update(role='commenter')

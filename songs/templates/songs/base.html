@@ -1,1 +1,560 @@
-{% load static %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Song & Hymn</title><link rel="stylesheet" href="{% static 'songs/site.css' %}"></head><body><header><a class="brand" href="/">♫ <span>Song & Hymn</span></a><nav class="header-nav" aria-label="Main navigation"><a class="nav-control" href="/?stage=published">Songbook</a><a class="nav-control" href="/">Writing table</a>{% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-control sign-out" aria-label="Sign out of {{ user.username }}"><strong>Sign out</strong><small>of {{ user.username }}</small></button></form>{% else %}<a class="nav-control" href="{% url 'login' %}">Sign in</a><a class="nav-control" href="{% url 'join' %}">Request to join</a>{% endif %}</nav></header><main>{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main><footer>A shared place for songs of faith. Written together, sung together. <a href="/licensing/">Fellowship & sharing</a></footer>{% block scripts %}{% endblock %}</body></html>
+{% load static %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Song & Hymn</title><link rel="stylesheet" href="{% static 'songs/site.css' %}"><style>
+  .header-nav .settings-menu {
+    min-width: 210px;
+    background: rgba(255,255,255,.96);
+    border: 1px solid rgba(36,62,54,.12);
+    border-radius: 14px;
+    box-shadow: 0 16px 30px rgba(36,62,54,.08);
+    padding: 8px 0 10px;
+    backdrop-filter: blur(8px);
+  }
+  .header-nav .settings-menu-title {
+    padding: 8px 14px 10px;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .header-nav .settings-menu-item {
+    border-top: 0;
+  }
+  .header-nav .settings-menu-item:first-of-type {
+    border-top: 0;
+  }
+  .header-nav .settings-menu button,
+  .header-nav .settings-menu a {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    padding: 10px 14px;
+    border-radius: 0;
+  }
+  .header-nav .settings-menu button:hover,
+  .header-nav .settings-menu a:hover,
+  .header-nav .settings-menu button:focus-visible,
+  .header-nav .settings-menu a:focus-visible {
+    background: rgba(36,62,54,.03);
+    outline: none;
+  }
+  .header-nav .settings-submenu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+  .header-nav .settings-submenu-toggle .chevron {
+    flex-shrink: 0;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 7px solid currentColor;
+    opacity: .75;
+    transition: transform .18s ease, opacity .18s ease;
+    margin-left: 8px;
+    transform: translateY(-1px);
+  }
+  .header-nav .settings-submenu-toggle[aria-expanded="true"] .chevron {
+    border-bottom: 0;
+    border-top: 7px solid currentColor;
+    transform: translateY(1px);
+  }
+  .header-nav .language-options {
+    display: none;
+    padding: 0 8px 8px;
+  }
+  .header-nav .language-options.is-open {
+    display: block;
+    border-bottom: 1px solid rgba(36,62,54,.22);
+    margin-bottom: 8px;
+    padding-bottom: 10px;
+  }
+  .header-nav .language-options button {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink);
+    background: transparent;
+    text-align: left;
+  }
+  .header-nav .language-options button:hover,
+  .header-nav .language-options button:focus-visible {
+    background: rgba(36,62,54,.04);
+  }
+  .header-nav .settings-menu-item > .appearance-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px 12px;
+  }
+  .header-nav .appearance-block .appearance-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .header-nav .appearance-block .dark-mode-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+    color: var(--ink);
+  }
+  .header-nav .appearance-block .toggle-track {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(36,62,54,.16);
+    border: 1px solid rgba(36,62,54,.12);
+    transition: background .18s ease;
+  }
+  .header-nav .appearance-block .toggle-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(36,62,54,.2);
+    transition: transform .18s ease;
+  }
+  .header-nav .appearance-block .dark-mode-toggle[aria-pressed="true"] .toggle-track {
+    background: rgba(160,93,55,.25);
+    border-color: rgba(160,93,55,.35);
+  }
+  .header-nav .appearance-block .dark-mode-toggle[aria-pressed="true"] .toggle-thumb {
+    transform: translateX(16px);
+  }
+  .header-nav .appearance-block .toggle-mode-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .01em;
+  }
+  .header-nav .appearance-block .dark-mode-toggle[aria-pressed="true"] .toggle-mode-label {
+    color: var(--ink);
+  }
+  .header-nav .settings-menu-item .menu-item-link {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    text-decoration: none;
+  }
+
+  body.dark-mode {
+    --paper: #12181b;
+    --ink: #edf3ec;
+    --line: #2a3539;
+    --muted: #9aa8a1;
+    --button-hover-bg: #1d2a2e;
+    --button-hover-border: #32464c;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  body.dark-mode .brand,
+  body.dark-mode .nav-control,
+  body.dark-mode .settings-menu,
+  body.dark-mode .settings-menu button,
+  body.dark-mode .settings-menu a,
+  body.dark-mode .settings-menu-title,
+  body.dark-mode .settings-menu-item,
+  body.dark-mode .settings-submenu-toggle,
+  body.dark-mode .appearance-block,
+  body.dark-mode .dark-mode-toggle,
+  body.dark-mode .toggle-mode-label {
+    color: var(--ink);
+  }
+  body.dark-mode .header-nav .settings-toggle,
+  body.dark-mode .header-nav .settings-toggle .settings-icon {
+    color: #fff;
+  }
+  body.dark-mode .settings-menu {
+    background: rgba(19, 25, 28, 0.96);
+    border-color: var(--line);
+    box-shadow: 0 18px 36px rgba(0,0,0,.35);
+  }
+  body.dark-mode .settings-menu button:hover,
+  body.dark-mode .settings-menu a:hover,
+  body.dark-mode .settings-menu button:focus-visible,
+  body.dark-mode .settings-menu a:focus-visible,
+  body.dark-mode .language-options button:hover,
+  body.dark-mode .language-options button:focus-visible {
+    background: rgba(255,255,255,.04);
+  }
+  body.dark-mode .language-options button,
+  body.dark-mode .settings-menu button,
+  body.dark-mode .settings-menu a {
+    color: var(--ink);
+  }
+  body.dark-mode .toggle-track {
+    background: rgba(255,255,255,.12);
+    border-color: rgba(255,255,255,.15);
+  }
+  body.dark-mode .toggle-thumb {
+    background: #f2f7f1;
+  }
+  body.dark-mode .card,
+  body.dark-mode .panel,
+  body.dark-mode .empty,
+  body.dark-mode .comment-bubble,
+  body.dark-mode .microphone-recorder,
+  body.dark-mode .section-editor textarea,
+  body.dark-mode .conflict-panel {
+    background: #171f22;
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  body.dark-mode .button,
+  body.dark-mode .button:hover,
+  body.dark-mode .button:focus-visible {
+    background: #edf3ec;
+    border-color: #edf3ec;
+    color: #12181b;
+  }
+  body.dark-mode .section-heading span,
+  body.dark-mode .muted,
+  body.dark-mode .comment-scope,
+  body.dark-mode .recording-name,
+  body.dark-mode .microphone-status,
+  body.dark-mode .presence {
+    color: var(--muted);
+  }
+</style></head><body><header><a class="brand" href="/">♫ <span>Song & Hymn</span></a><nav class="header-nav" aria-label="Main navigation"><a class="nav-control" href="/?stage=published" data-i18n="songbook">Songbook</a><a class="nav-control" href="/" data-i18n="writing-table">Writing table</a>{% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-control sign-out" aria-label="Sign out of {{ user.username }}"><strong data-i18n="sign-out">Sign out</strong><small class="sign-out-user" data-username="{{ user.username }}">of {{ user.username }}</small></button></form><div class="settings-wrapper"><button class="settings-toggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-menu"><svg class="settings-icon" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M53.4 35.5V28.5L49 27.7L47.3 22.8L50.8 18.5L45.9 13.6L41.6 17.1L36.7 15.4L35.9 11L32 7.5L28.1 11L27.3 15.4L22.4 17.1L18.1 13.6L13.2 18.5L16.7 22.8L15 27.7L10.6 28.5V35.5L15 36.3L16.7 41.2L13.2 45.5L18.1 50.4L22.4 46.9L27.3 48.6L28.1 53L32 56.5L35.9 53L36.7 48.6L41.6 46.9L45.9 50.4L50.8 45.5L47.3 41.2L49 36.3L53.4 35.5ZM32 22.4a9.6 9.6 0 1 1 0 19.2 9.6 9.6 0 0 1 0-19.2Z"/></svg></button><div id="settings-menu" class="settings-menu" role="menu" aria-label="Settings menu"><div class="settings-menu-title" data-i18n="settings-title">Settings</div><div class="settings-menu-item settings-language-item"><button class="settings-submenu-toggle" type="button" aria-expanded="false" aria-controls="language-options"><span data-i18n="language-label">Language</span><span class="chevron chevron-up" aria-hidden="true"></span></button><div id="language-options" class="language-options" role="menu"><button type="button" class="language-option" data-lang="en" role="menuitem">English</button><button type="button" class="language-option" data-lang="es" role="menuitem">Español</button><button type="button" class="language-option" data-lang="fr" role="menuitem">Français</button><button type="button" class="language-option" data-lang="de" role="menuitem">Deutsch</button><button type="button" class="language-option" data-lang="pl" role="menuitem">Polski</button><button type="button" class="language-option" data-lang="it" role="menuitem">Italiano</button><button type="button" class="language-option" data-lang="zh" role="menuitem">中文</button></div></div><div class="settings-menu-item settings-appearance-row"><div class="appearance-block"><div class="appearance-label" data-i18n="appearance">Appearance</div><button class="dark-mode-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode"><span class="toggle-track"><span class="toggle-thumb"></span></span><span class="toggle-mode-label">Light mode (default)</span></button></div></div><a href="/" role="menuitem" data-i18n="notifications">Notifications</a><a href="{% url 'account' %}" role="menuitem" data-i18n="account">Account</a></div></div>{% else %}<a class="nav-control" href="{% url 'login' %}">Sign in</a><a class="nav-control" href="{% url 'join' %}">Request to join</a>{% endif %}</nav></header><main>{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main><footer>A shared place for songs of faith. Written together, sung together. <a href="/licensing/">Fellowship & sharing</a></footer>{% block scripts %}{% endblock %}<script>
+  const translations = {
+    en: {
+      'songbook': 'Songbook',
+      'writing-table': 'Writing table',
+      'sign-out': 'Sign out',
+      'settings-title': 'Settings',
+      'language-label': 'Language',
+      'appearance': 'Appearance',
+      'dark-mode': 'Dark mode',
+      'light-mode-default': 'Light mode (default)',
+      'notifications': 'Notifications',
+      'account': 'Account',
+      'writing-table-title': 'THE WRITING TABLE',
+      'hero-title': 'Songs to be\nsung together.',
+      'hero-body': 'A place to shape a thought, find a melody, and give words to our faith. Come and see what is taking shape.',
+      'begin-song': '＋ Begin a song',
+      'take-seat': 'Take a seat at the table',
+      'from-first-thought': 'From first thought to shared song',
+      'compositions': 'compositions',
+      'all-compositions': 'All compositions',
+      'in-development': 'In development',
+      'frozen-review': 'Frozen review',
+      'published': 'Published',
+      'empty-title': 'The first song begins with a thought.',
+      'empty-copy': 'There are no compositions here yet. Approved contributors can begin one.',
+      'signout-prefix': 'of'
+    },
+    es: {
+      'songbook': 'Libro de canciones',
+      'writing-table': 'Mesa de escritura',
+      'sign-out': 'Cerrar sesión',
+      'settings-title': 'Ajustes',
+      'language-label': 'Idioma',
+      'appearance': 'Apariencia',
+      'dark-mode': 'Modo oscuro',
+      'light-mode-default': 'Modo claro (predeterminado)',
+      'notifications': 'Notificaciones',
+      'account': 'Cuenta',
+      'writing-table-title': 'LA MESA DE ESCRITURA',
+      'hero-title': 'Canciones para\nser cantadas juntos.',
+      'hero-body': 'Un lugar para dar forma a un pensamiento, encontrar una melodía y poner palabras a nuestra fe. Ven a ver lo que está tomando forma.',
+      'begin-song': '＋ Empezar una canción',
+      'take-seat': 'Toma asiento en la mesa',
+      'from-first-thought': 'Del primer pensamiento a la canción compartida',
+      'compositions': 'composiciones',
+      'all-compositions': 'Todas las composiciones',
+      'in-development': 'En desarrollo',
+      'frozen-review': 'Revisión congelada',
+      'published': 'Publicadas',
+      'empty-title': 'La primera canción comienza con un pensamiento.',
+      'empty-copy': 'Todavía no hay composiciones aquí. Las colaboradoras aprobadas pueden comenzar una.',
+      'signout-prefix': 'de'
+    },
+    fr: {
+      'songbook': 'Recueil',
+      'writing-table': 'Table d’écriture',
+      'sign-out': 'Se déconnecter',
+      'settings-title': 'Réglages',
+      'language-label': 'Langue',
+      'appearance': 'Apparence',
+      'dark-mode': 'Mode sombre',
+      'light-mode-default': 'Mode clair (par défaut)',
+      'notifications': 'Notifications',
+      'account': 'Compte',
+      'writing-table-title': 'LA TABLE D’ÉCRITURE',
+      'hero-title': 'Chansons à\nêtre chantées ensemble.',
+      'hero-body': 'Un lieu pour façonner une pensée, trouver une mélodie et donner des paroles à notre foi. Venez voir ce qui se construit.',
+      'begin-song': '＋ Commencer une chanson',
+      'take-seat': 'Prenez place à la table',
+      'from-first-thought': 'De la première pensée à la chanson partagée',
+      'compositions': 'compositions',
+      'all-compositions': 'Toutes les compositions',
+      'in-development': 'En cours',
+      'frozen-review': 'Vérification figée',
+      'published': 'Publiées',
+      'empty-title': 'La première chanson commence par une pensée.',
+      'empty-copy': 'Il n’y a encore aucune composition ici. Les contributeurs approuvés peuvent en commencer une.',
+      'signout-prefix': 'de'
+    },
+    de: {
+      'songbook': 'Liederbuch',
+      'writing-table': 'Schreibtisch',
+      'sign-out': 'Abmelden',
+      'settings-title': 'Einstellungen',
+      'language-label': 'Sprache',
+      'appearance': 'Aussehen',
+      'dark-mode': 'Dunkelmodus',
+      'light-mode-default': 'Hellmodus (Standard)',
+      'notifications': 'Benachrichtigungen',
+      'account': 'Konto',
+      'writing-table-title': 'DER SCHREIBTISCH',
+      'hero-title': 'Lieder zum\nGemeinsam-singen.',
+      'hero-body': 'Ein Ort, an dem eine Idee Gestalt annimmt, eine Melodie entsteht und Worte zu unserem Glauben finden. Komm und sieh, was sich formt.',
+      'begin-song': '＋ Lied beginnen',
+      'take-seat': 'Nimm Platz am Tisch',
+      'from-first-thought': 'Vom ersten Gedanken zum gemeinsamen Lied',
+      'compositions': 'Kompositionen',
+      'all-compositions': 'Alle Kompositionen',
+      'in-development': 'In Bearbeitung',
+      'frozen-review': 'Eingefrorene Prüfung',
+      'published': 'Veröffentlicht',
+      'empty-title': 'Das erste Lied beginnt mit einem Gedanken.',
+      'empty-copy': 'Es gibt hier noch keine Kompositionen. Zugelassene Mitwirkende können eine beginnen.',
+      'signout-prefix': 'von'
+    },
+    pl: {
+      'songbook': 'Księga pieśni',
+      'writing-table': 'Stół do pisania',
+      'sign-out': 'Wyloguj',
+      'settings-title': 'Ustawienia',
+      'language-label': 'Język',
+      'appearance': 'Wygląd',
+      'dark-mode': 'Tryb ciemny',
+      'light-mode-default': 'Tryb jasny (domyślny)',
+      'notifications': 'Powiadomienia',
+      'account': 'Konto',
+      'writing-table-title': 'STÓŁ DO PISANIA',
+      'hero-title': 'Pieśni do\nśpiewania razem.',
+      'hero-body': 'Miejsce, w którym myśl nabiera kształtu, pojawia się melodia i słowa dla naszej wiary. Zobacz, co się tworzy.',
+      'begin-song': '＋ Rozpocznij pieśń',
+      'take-seat': 'Usiądź przy stole',
+      'from-first-thought': 'Od pierwszej myśli do wspólnej pieśni',
+      'compositions': 'kompozycje',
+      'all-compositions': 'Wszystkie kompozycje',
+      'in-development': 'W rozwoju',
+      'frozen-review': 'Zamrożone sprawdzenie',
+      'published': 'Opublikowane',
+      'empty-title': 'Pierwsza pieśń zaczyna się od myśli.',
+      'empty-copy': 'Nie ma tu jeszcze żadnych kompozycji. Zatwierdzeni współtwórcy mogą rozpocząć jedną.',
+      'signout-prefix': 'z'
+    },
+    it: {
+      'songbook': 'Libro delle canzoni',
+      'writing-table': 'Tavolo di scrittura',
+      'sign-out': 'Disconnetti',
+      'settings-title': 'Impostazioni',
+      'language-label': 'Lingua',
+      'appearance': 'Aspetto',
+      'dark-mode': 'Modalità scura',
+      'light-mode-default': 'Modalità chiara (predefinita)',
+      'notifications': 'Notifiche',
+      'account': 'Account',
+      'writing-table-title': 'IL TAVOLO DI SCRITTURA',
+      'hero-title': 'Canzoni da\nCantare insieme.',
+      'hero-body': 'Un luogo per dare forma a un pensiero, trovare una melodia e dare parole alla nostra fede. Vieni a vedere cosa sta prendendo forma.',
+      'begin-song': '＋ Inizia una canzone',
+      'take-seat': 'Prendi posto al tavolo',
+      'from-first-thought': 'Dal primo pensiero alla canzone condivisa',
+      'compositions': 'composizioni',
+      'all-compositions': 'Tutte le composizioni',
+      'in-development': 'In sviluppo',
+      'frozen-review': 'Revisione congelata',
+      'published': 'Pubblicate',
+      'empty-title': 'La prima canzone inizia con un pensiero.',
+      'empty-copy': 'Non ci sono ancora composizioni qui. I collaboratori approvati possono iniziarne una.',
+      'signout-prefix': 'di'
+    },
+    zh: {
+      'songbook': '歌本',
+      'writing-table': '写作台',
+      'sign-out': '退出',
+      'settings-title': '设置',
+      'language-label': '语言',
+      'appearance': '外观',
+      'dark-mode': '深色模式',
+      'light-mode-default': '浅色模式（默认）',
+      'notifications': '通知',
+      'account': '账户',
+      'writing-table-title': '写作台',
+      'hero-title': '一起歌唱的\n歌曲。',
+      'hero-body': '在这里可以塑造一个想法、寻找旋律，并为我们的信仰赋予词语。来看看正在成形的内容。',
+      'begin-song': '＋ 开始一首歌',
+      'take-seat': '坐到桌前',
+      'from-first-thought': '从最初的想法到共享的歌曲',
+      'compositions': '作品',
+      'all-compositions': '全部作品',
+      'in-development': '创作中',
+      'frozen-review': '冻结审核',
+      'published': '已发布',
+      'empty-title': '第一首歌始于一个想法。',
+      'empty-copy': '这里还没有作品。经批准的贡献者可以开始创作。',
+      'signout-prefix': '的'
+    }
+  };
+
+  const settingsToggle = document.querySelector('.settings-toggle');
+  const settingsMenu = document.getElementById('settings-menu');
+  const languageToggle = document.querySelector('.settings-submenu-toggle');
+  const languageOptions = document.getElementById('language-options');
+  const chevron = document.querySelector('.settings-submenu-toggle .chevron');
+  const darkModeToggle = document.querySelector('.dark-mode-toggle');
+
+  const applyTranslations = (lang) => {
+    const dict = translations[lang] || translations.en;
+    localStorage.setItem('site-language', lang);
+    document.documentElement.lang = lang;
+
+    document.querySelectorAll('[data-i18n]').forEach((element) => {
+      const key = element.dataset.i18n;
+      const value = dict[key];
+      if (!value) return;
+      const html = value.includes('\n') ? value.replace(/\n/g, '<br>') : value;
+      element.innerHTML = html;
+    });
+
+    const userName = document.querySelector('.sign-out-user')?.dataset.username || '';
+    const signoutSmall = document.querySelector('.sign-out-user');
+    if (signoutSmall) {
+      signoutSmall.textContent = `${dict['signout-prefix']} ${userName}`;
+    }
+
+    const countText = document.querySelector('.section-heading span');
+    if (countText && countText.dataset.count !== undefined) {
+      const count = countText.dataset.count;
+      countText.textContent = `${count} ${dict['compositions']}`;
+    }
+
+    document.querySelectorAll('[data-i18n-link]').forEach((element) => {
+      const key = element.dataset.i18nLink;
+      if (dict[key]) {
+        element.textContent = dict[key];
+      }
+    });
+
+    if (darkModeToggle) {
+      const label = darkModeToggle.querySelector('.toggle-mode-label');
+      const enabled = darkModeToggle.getAttribute('aria-pressed') === 'true';
+      if (label) {
+        label.textContent = enabled ? dict['dark-mode'] : dict['light-mode-default'];
+      }
+    }
+  };
+
+  if (settingsToggle && settingsMenu) {
+    settingsToggle.addEventListener('click', function () {
+      const isOpen = settingsMenu.classList.toggle('is-open');
+      settingsToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    document.addEventListener('click', function (event) {
+      const clickWasInside = settingsToggle.contains(event.target) || settingsMenu.contains(event.target);
+      if (!clickWasInside) {
+        settingsMenu.classList.remove('is-open');
+        settingsToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        settingsMenu.classList.remove('is-open');
+        settingsToggle.setAttribute('aria-expanded', 'false');
+        if (languageOptions && languageToggle && chevron) {
+          languageOptions.classList.remove('is-open');
+          languageToggle.setAttribute('aria-expanded', 'false');
+          chevron.classList.remove('chevron-down');
+          chevron.classList.add('chevron-up');
+        }
+      }
+    });
+  }
+
+  if (languageToggle && languageOptions && chevron) {
+    languageToggle.addEventListener('click', function (event) {
+      event.stopPropagation();
+      const isOpen = languageOptions.classList.toggle('is-open');
+      languageToggle.setAttribute('aria-expanded', String(isOpen));
+      chevron.classList.toggle('chevron-up', !isOpen);
+      chevron.classList.toggle('chevron-down', isOpen);
+    });
+
+    languageOptions.querySelectorAll('.language-option').forEach((option) => {
+      option.addEventListener('click', function () {
+        const lang = option.dataset.lang || 'en';
+        applyTranslations(lang);
+        settingsMenu.classList.remove('is-open');
+        settingsToggle.setAttribute('aria-expanded', 'false');
+        languageOptions.classList.remove('is-open');
+        languageToggle.setAttribute('aria-expanded', 'false');
+        chevron.classList.remove('chevron-down');
+        chevron.classList.add('chevron-up');
+      });
+    });
+  }
+
+  if (darkModeToggle) {
+    const setDarkMode = (enabled) => {
+      darkModeToggle.setAttribute('aria-pressed', String(enabled));
+      const lang = localStorage.getItem('site-language') || 'en';
+      const dict = translations[lang] || translations.en;
+      const label = darkModeToggle.querySelector('.toggle-mode-label');
+      if (label) {
+        label.textContent = enabled ? dict['dark-mode'] : dict['light-mode-default'];
+      }
+      document.body.classList.toggle('dark-mode', enabled);
+      document.querySelectorAll('.button').forEach((buttonEl) => {
+        const isDark = enabled;
+        buttonEl.style.backgroundColor = isDark ? '#edf3ec' : '';
+        buttonEl.style.borderColor = isDark ? '#edf3ec' : '';
+        buttonEl.style.color = isDark ? '#12181b' : '';
+      });
+      localStorage.setItem('dark-mode', String(enabled));
+    };
+
+    const savedDarkMode = localStorage.getItem('dark-mode') === 'true';
+    setDarkMode(savedDarkMode);
+
+    darkModeToggle.addEventListener('click', function () {
+      const nextValue = darkModeToggle.getAttribute('aria-pressed') !== 'true';
+      setDarkMode(nextValue);
+    });
+  }
+
+  const currentLanguage = localStorage.getItem('site-language') || 'en';
+  applyTranslations(currentLanguage);
+</script>
+</body></html>

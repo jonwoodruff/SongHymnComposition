@@ -1,0 +1,53 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Django app on fresh port",
+			"type": "shell",
+			"command": "python manage.py runserver 127.0.0.1:8001",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run Django app on fresh port 2",
+			"type": "shell",
+			"command": "py manage.py runserver 127.0.0.1:8001",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run Django app on fresh port 3",
+			"type": "shell",
+			"command": "\"C:\\Users\\nfrie\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" manage.py runserver 127.0.0.1:8001",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run Django app on fresh port 4",
+			"type": "shell",
+			"command": "\"C:\\Users\\nfrie\\New folder\\SongHymnComposition\\.venv\\Scripts\\python.exe\" manage.py runserver 127.0.0.1:8001",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run Django app on fresh port 5",
+			"type": "shell",
+			"command": "& \"C:\\Users\\nfrie\\New folder\\SongHymnComposition\\.venv\\Scripts\\python.exe\" manage.py runserver 127.0.0.1:8001",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run Django app on fresh port 6",
+			"type": "shell",
+			"command": "cd \"C:\\Users\\nfrie\\New folder\\SongHymnComposition\"; & \".venv\\Scripts\\python.exe\" manage.py runserver 127.0.0.1:8001",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}
