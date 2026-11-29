@@ -226,9 +226,33 @@
     border-color: var(--line);
     color: var(--ink);
   }
+  body.dark-mode input,
+  body.dark-mode textarea,
+  body.dark-mode select {
+    background: #171f22;
+    border-color: var(--line);
+    color: var(--ink);
+    color-scheme: dark;
+  }
+  body.dark-mode input::placeholder,
+  body.dark-mode textarea::placeholder {
+    color: var(--muted);
+  }
   body.dark-mode .button,
   body.dark-mode .button:hover,
   body.dark-mode .button:focus-visible {
+    background: #edf3ec;
+    border-color: #edf3ec;
+    color: #12181b;
+  }
+  body.dark-mode main button:not(.quiet):not(.record-button) {
+    background: #edf3ec;
+    border-color: #edf3ec;
+    color: #12181b;
+  }
+  body.dark-mode input[type="file"]::file-selector-button,
+  body.dark-mode input[type="file"]:not(:disabled):hover::file-selector-button,
+  body.dark-mode input[type="file"]:focus-visible::file-selector-button {
     background: #edf3ec;
     border-color: #edf3ec;
     color: #12181b;
