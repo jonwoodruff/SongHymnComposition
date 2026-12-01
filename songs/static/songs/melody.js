@@ -1,6 +1,5 @@
-/* A small, single-voice editor. abcjs renders notation; Web Audio previews it. */
+/* Render and play the shared tune and anchor comments to notes. */
 (() => {
-  const initial = 'X:1\nM:4/4\nL:1/4\nK:C\n';
   let audio;
   let stopABC=null;
   let playbackGeneration=0;
@@ -45,19 +44,4 @@
   }
   window.addEventListener('melody:refresh',event=>preview(event.detail.container,event.detail.content));
   document.querySelectorAll('.music-display').forEach(el=>{if(el.dataset.content) preview(el,el.dataset.content);else el.textContent='No melody yet.';});
-  document.querySelectorAll('.part-editor[data-kind="tune"]').forEach(form=>{
-    const field=form.querySelector('textarea');
-    if(!field.value.trim()) field.value=initial;
-    const tools=form.querySelector('.melody-tools');
-    const description=document.createElement('p');description.textContent='Melody sketch: C major, 4/4. Choose a duration and add notes. Add a bar line every four beats. Advanced ABC notation can be entered above; this simple audio preview supports natural notes and rests only.';tools.append(description);
-    const duration=document.createElement('select');duration.setAttribute('aria-label','Note duration');
-    [['/2','Eighth note'],['','Quarter note'],['2','Half note'],['4','Whole note']].forEach(([value,text])=>{const option=new Option(text,value);duration.add(option);});duration.value='';tools.append(duration);
-    const buttons=document.createElement('div');buttons.className='note-buttons';tools.append(buttons);
-    const history=[];const canvas=document.createElement('div');tools.append(canvas);
-    function add(token){if(field.readOnly)return;history.push(field.value);field.value += token+' ';preview(canvas,field.value);field.dispatchEvent(new Event('input',{bubbles:true}));}
-    ['C','D','E','F','G','A','B','c','d','e','f','g','z','|'].forEach(note=>{const b=document.createElement('button');b.type='button';b.textContent=note==='z'?'Rest':note==='|'?'Bar line':note===note.toLowerCase()?note.toUpperCase()+' ↑':note;b.onclick=()=>add(note+(note==='|'?'':duration.value));buttons.append(b);});
-    const undo=document.createElement('button');undo.type='button';undo.textContent='Undo last addition';undo.onclick=()=>{if(field.readOnly)return;if(history.length){field.value=history.pop();preview(canvas,field.value);field.dispatchEvent(new Event('input',{bubbles:true}));}};buttons.append(undo);
-    field.addEventListener('melody:updated',()=>preview(canvas,field.value));
-    field.addEventListener('input',()=>preview(canvas,field.value));preview(canvas,field.value);
-  });
 })();

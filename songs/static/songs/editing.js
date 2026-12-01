@@ -35,6 +35,8 @@
     editor.ready = false;
     editor.form.querySelector('.conflict-panel').hidden = false;
     editor.form.querySelector('.latest-content').value = remote.content;
+    const local = editor.form.querySelector('.conflict-local');
+    if (local) local.value = editor.field.value;
     editor.status.textContent = 'A newer version was shared. Your text has been kept for comparison.';
   }
   function focusComment(id) {
@@ -136,7 +138,6 @@
           else {
             editor.field.value=part.content;editor.saved=editor.field.value;
             editor.form.elements.revision.value=part.revision;
-            if(part.kind==='tune') editor.field.dispatchEvent(new Event('melody:updated'));
           }
         }
         editor.form.elements.song_revision.value=state.revision;
@@ -232,7 +233,6 @@
       editor.form.elements.revision.value=editor.remote.revision;
       editor.conflict=false;editor.form.querySelector('.conflict-panel').hidden=true;
       editor.status.textContent='Latest saved version restored. You can continue editing.';
-      if(editor.panel.dataset.kind==='tune')editor.field.dispatchEvent(new Event('melody:updated'));
       reserve(editor);
     };
   });

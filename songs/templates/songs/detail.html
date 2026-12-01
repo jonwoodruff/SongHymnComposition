@@ -43,11 +43,22 @@
       {% else %}
       <p class="muted">Let the tune carry the feeling and movement of the words. Listen for repetition, clear direction, and phrases others can readily sing. <a href="{% url 'hymn_guide' %}#tune">Read about the tune</a>.</p>
       {% endif %}
-      {% if part.save_failed %}<p class="notice">Your changes have not been saved. Your text is preserved below. Copy it before reloading to compare with the latest version.</p>{% endif %}
+      {% if part.save_failed %}<p class="notice">Your changes have not been saved. {% if part.kind == "tune" %}Choose Edit whole tune to see your unsaved melody.{% else %}Your text is preserved below. Copy it before reloading to compare with the latest version.{% endif %}</p>{% endif %}
+      {% if part.kind == 'tune' %}
+      <textarea id="content-tune" name="content" hidden>{{ part.editor_content }}</textarea>
+      <div class="bar-maker-panel">
+        <bar-maker></bar-maker>
+        <div class="actions">
+          <button type="button" class="apply-melody">Add bars to tune</button>
+          <button type="button" class="quiet edit-melody">Edit whole tune</button>
+        </div>
+        <p class="snippet-status muted" role="status"></p>
+      </div>
+      {% else %}
       <label class="sr-only" for="content-{{ part.kind }}">{% if part.kind == 'concept' %}Foundation{% else %}{{ part.get_kind_display }}{% endif %}</label><textarea id="content-{{ part.kind }}" name="content" rows="10">{{ part.editor_content }}</textarea>
-      {% if part.kind == 'tune' %}<details class="bar-maker-panel"><summary>Compose a few bars with BarMaker</summary><bar-maker></bar-maker><button type="button" class="append-snippet">Append snippet to tune</button><p class="snippet-status muted" role="status">The snippet stays separate until you append or copy it.</p></details><div class="melody-tools"></div>{% endif %}
+      {% endif %}
       <div class="editor-footer"><span class="editor-status muted" role="status">Changes save automatically as you write.</span><button class="save-button" name="action" value="save">Save now</button></div>
-      <div class="conflict-panel" hidden><p>Your text is kept above. Compare it with the latest saved version below before continuing.</p><label>Latest saved version<textarea class="latest-content" readonly rows="6"></textarea></label><button type="button" class="use-latest">Use the latest saved version</button></div>
+      <div class="conflict-panel" hidden>{% if part.kind == 'tune' %}<p>Compare both versions before continuing.</p><label>Your unsaved tune<textarea class="conflict-local" readonly rows="6"></textarea></label>{% else %}<p>Your text is kept above. Compare it with the latest saved version below before continuing.</p>{% endif %}<label>Latest saved version<textarea class="latest-content" readonly rows="6"></textarea></label><button type="button" class="use-latest">Use the latest saved version</button></div>
     </form>
   </details>
   {% endif %}
