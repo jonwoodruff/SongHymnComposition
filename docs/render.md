@@ -1,4 +1,4 @@
-# Deploy Song & Hymn on Render
+# Deploy One Achord on Render
 
 The Blueprint defines one paid Docker web service and a paid PostgreSQL 17 database in Frankfurt. The database is reachable over Render's private network. The web service mounts a 1 GB persistent disk at `/var/data` and stores recordings under `/var/data/media`. Review the region and paid resources before applying the Blueprint. Render's disk must remain attached to preserve recordings. A disk-backed service has a short interruption on redeploy.
 

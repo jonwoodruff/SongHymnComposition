@@ -1,4 +1,4 @@
-# Song & Hymn
+# One Achord
 
 A first local implementation of a public, collaborative song and hymn writing website. Built with Python 3.12+ and Django 6.0; SQLite is used for local development. Pages are generated on the server, with JavaScript for melody editing and playback.
 
@@ -56,7 +56,7 @@ Files are stored in `media/` (or the `MEDIA_ROOT` environment setting), excluded
 
 ## BarMaker: performing short melody snippets
 
-Inside **Edit tune**, open **Compose a few bars with BarMaker**. The widget offers onscreen piano keys, mapped physical keys, and monophonic singing/humming through Pitchy. Choose meter, quarter-note tempo, bar count (one to eight), and an eighth/sixteenth-note timing grid. Record gives a one-bar count-in by default, with audible clicks and coloured numbered beats. Playback reads the editable ABC snippet. Copy its notes, or use **Append snippet to tune** to preserve the full composition and autosave the appended phrase. Inline ABC fields retain the snippet's meter, note unit, tempo and key when the song already has notes.
+Inside **Edit tune**, BarMaker offers onscreen piano keys, mapped physical keys, and monophonic singing/humming through Pitchy. Choose meter, quarter-note tempo, bar count (one to eight), and an eighth/sixteenth-note timing grid. Record gives a one-bar count-in by default, with audible clicks and coloured numbered beats. Playback reads the editable ABC snippet. Use **Add bars to tune** to append the passage and autosave it. Use **Edit whole tune** to load the existing notation into BarMaker and **Apply tune edits** to save the revision. Inline ABC fields retain the snippet's meter, note unit, tempo and key when the song already has notes.
 
 [BarMaker](https://github.com/jonwoodruff/BarMaker) is an independent repository included at `BarMaker/` as a Git submodule, with its own package manifest, lockfile, demo, tests, MIT licence, and Web Component API. The website keeps a generated distribution in `songs/static/songs/barmaker/`, so the site can run without Node or the standalone source checkout. Fetch the component source with `git submodule update --init BarMaker`. To rebuild the website's copy:
 
@@ -70,13 +70,11 @@ cd ..
 python3 scripts/vendor_barmaker.py
 ```
 
-The build's version, source commit, and SHA-256 digest are recorded alongside the generated asset. Microphone processing stays in the browser. Pitch detection is for a single clear melody, can misidentify pitch or articulation, and requires review. BarMaker is a performance-to-notation sketch tool, not a replacement for a full sheet-music editor. The older note buttons remain available below it.
+The build's version, source commit, and SHA-256 digest are recorded alongside the generated asset. Microphone processing stays in the browser. Pitch detection is for a single clear melody, can misidentify pitch or articulation, and requires review. BarMaker is a performance-to-notation sketch tool, not a replacement for a full sheet-music editor.
 
-## Melody prototype
+## Melody playback and comments
 
-The initial editor supports adding natural notes and rests with eighth, quarter, half, and whole-note durations, plus bar lines and undo, with C-major notation rendered by locally vendored **abcjs 6.7.1**. Preview uses the browser's Web Audio API with a synthesized tone, without fetching soundfonts. Clicking a displayed note populates the comment reference.
-
-This is a melody sketchpad, not yet a full sheet-music editor. ABC source can be edited directly, but the simple audio preview only supports natural pitches, octave markers, rests, and durations. Other keys, accidentals, ties, repeats, meter validation, changing/deleting individual notes graphically, lyric alignment, MusicXML import/export, and print/PDF export remain to be implemented. Advanced ABC may render correctly without playing correctly. The source editor and note buttons make this limitation explicit.
+The shared tune is displayed using the locally bundled **abcjs** renderer and played with synthesized audio. Clicking a displayed note populates the comment reference. A separate recording can also be shared for listening.
 
 A researched integration path for a full visual editor is in [docs/music-editor.md](docs/music-editor.md). The Smoosic integration has not been implemented.
 
