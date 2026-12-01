@@ -1,5 +1,5 @@
 {% extends 'songs/base.html' %}{% load static %}
-{% block title %}{{ song.title }} · Song &amp; Hymn{% endblock %}
+{% block title %}{{ song.title }} · One Achord{% endblock %}
 {% block content %}
 <div id="song-workspace" data-state-url="{% url 'state' song.pk %}" data-stage="{{ song.stage }}" data-revision="{{ song.revision }}">
 <p class="eyebrow"><span id="stage-label">{{ song.get_stage_display }}</span></p>

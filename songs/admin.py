@@ -21,4 +21,5 @@ class AuditEventAdmin(ReadOnlyAdmin):
     search_fields = ['actor__username', 'song__title']
     date_hierarchy = 'created'
 
-admin.site.site_header='Song & Hymn · Administration'
+admin.site.site_header='One Achord · Administration'
+admin.site.site_title = 'One Achord admin'

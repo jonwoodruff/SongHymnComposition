@@ -1,4 +1,4 @@
-{% load static %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}Song &amp; Hymn{% endblock %}</title><link rel="stylesheet" href="{% static 'songs/site.css' %}"><style>
+{% load static %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}One Achord{% endblock %}</title><link rel="stylesheet" href="{% static 'songs/site.css' %}"><style>
   .header-nav .settings-menu {
     min-width: 210px;
     background: rgba(255,255,255,.96);
@@ -265,13 +265,13 @@
   body.dark-mode .presence {
     color: var(--muted);
   }
-</style></head><body><header><a class="brand" href="/">♫ <span>Song & Hymn</span></a><nav class="header-nav" aria-label="Main navigation"><a class="nav-control" href="/?stage=published" data-i18n="songbook">Songbook</a><a class="nav-control" href="/" data-i18n="compositions-nav">Compositions</a><a class="nav-control" href="{% url 'hymn_guide' %}" data-i18n="hymn-guide">Hymn guide</a>{% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-control sign-out" aria-label="Sign out of {{ user.username }}"><strong data-i18n="sign-out">Sign out</strong><small class="sign-out-user" data-username="{{ user.username }}">of {{ user.username }}</small></button></form><div class="settings-wrapper"><button class="settings-toggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-menu"><svg class="settings-icon" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M53.4 35.5V28.5L49 27.7L47.3 22.8L50.8 18.5L45.9 13.6L41.6 17.1L36.7 15.4L35.9 11L32 7.5L28.1 11L27.3 15.4L22.4 17.1L18.1 13.6L13.2 18.5L16.7 22.8L15 27.7L10.6 28.5V35.5L15 36.3L16.7 41.2L13.2 45.5L18.1 50.4L22.4 46.9L27.3 48.6L28.1 53L32 56.5L35.9 53L36.7 48.6L41.6 46.9L45.9 50.4L50.8 45.5L47.3 41.2L49 36.3L53.4 35.5ZM32 22.4a9.6 9.6 0 1 1 0 19.2 9.6 9.6 0 0 1 0-19.2Z"/></svg></button><div id="settings-menu" class="settings-menu" role="menu" aria-label="Settings menu"><div class="settings-menu-title" data-i18n="settings-title">Settings</div><div class="settings-menu-item settings-language-item"><button class="settings-submenu-toggle" type="button" aria-expanded="false" aria-controls="language-options"><span data-i18n="language-label">Language</span><span class="chevron chevron-up" aria-hidden="true"></span></button><div id="language-options" class="language-options" role="menu"><button type="button" class="language-option" data-lang="en" role="menuitem">English</button><button type="button" class="language-option" data-lang="es" role="menuitem">Español</button><button type="button" class="language-option" data-lang="fr" role="menuitem">Français</button><button type="button" class="language-option" data-lang="de" role="menuitem">Deutsch</button><button type="button" class="language-option" data-lang="pl" role="menuitem">Polski</button><button type="button" class="language-option" data-lang="it" role="menuitem">Italiano</button><button type="button" class="language-option" data-lang="zh" role="menuitem">中文</button></div></div><div class="settings-menu-item settings-appearance-row"><div class="appearance-block"><div class="appearance-label" data-i18n="appearance">Appearance</div><button class="dark-mode-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode"><span class="toggle-track"><span class="toggle-thumb"></span></span><span class="toggle-mode-label">Light mode (default)</span></button></div></div><a href="/" role="menuitem" data-i18n="notifications">Notifications</a><a href="{% url 'account' %}" role="menuitem" data-i18n="account">Account</a></div></div>{% else %}<a class="nav-control" href="{% url 'login' %}">Sign in</a><a class="nav-control" href="{% url 'join' %}" data-i18n="request-contribute">Request to contribute</a>{% endif %}</nav></header><main>{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main><footer><a href="{% url 'hymn_guide' %}" data-i18n="hymn-guide">Hymn guide</a> · <a href="{% url 'licensing' %}">Fellowship &amp; sharing</a></footer>{% block scripts %}{% endblock %}<script>
+</style></head><body><header><a class="brand" href="/">♫ <span>One Achord</span></a><nav class="header-nav" aria-label="Main navigation"><a class="nav-control" href="/?stage=published" data-i18n="songbook">Songbook</a><a class="nav-control" href="/" data-i18n="compositions-nav">Compositions</a><a class="nav-control" href="{% url 'hymn_guide' %}" data-i18n="hymn-guide">Hymn guide</a>{% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-control sign-out" aria-label="Sign out of {{ user.username }}"><strong data-i18n="sign-out">Sign out</strong><small class="sign-out-user" data-username="{{ user.username }}">of {{ user.username }}</small></button></form><div class="settings-wrapper"><button class="settings-toggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-menu"><svg class="settings-icon" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M53.4 35.5V28.5L49 27.7L47.3 22.8L50.8 18.5L45.9 13.6L41.6 17.1L36.7 15.4L35.9 11L32 7.5L28.1 11L27.3 15.4L22.4 17.1L18.1 13.6L13.2 18.5L16.7 22.8L15 27.7L10.6 28.5V35.5L15 36.3L16.7 41.2L13.2 45.5L18.1 50.4L22.4 46.9L27.3 48.6L28.1 53L32 56.5L35.9 53L36.7 48.6L41.6 46.9L45.9 50.4L50.8 45.5L47.3 41.2L49 36.3L53.4 35.5ZM32 22.4a9.6 9.6 0 1 1 0 19.2 9.6 9.6 0 0 1 0-19.2Z"/></svg></button><div id="settings-menu" class="settings-menu" role="menu" aria-label="Settings menu"><div class="settings-menu-title" data-i18n="settings-title">Settings</div><div class="settings-menu-item settings-language-item"><button class="settings-submenu-toggle" type="button" aria-expanded="false" aria-controls="language-options"><span data-i18n="language-label">Language</span><span class="chevron chevron-up" aria-hidden="true"></span></button><div id="language-options" class="language-options" role="menu"><button type="button" class="language-option" data-lang="en" role="menuitem">English</button><button type="button" class="language-option" data-lang="es" role="menuitem">Español</button><button type="button" class="language-option" data-lang="fr" role="menuitem">Français</button><button type="button" class="language-option" data-lang="de" role="menuitem">Deutsch</button><button type="button" class="language-option" data-lang="pl" role="menuitem">Polski</button><button type="button" class="language-option" data-lang="it" role="menuitem">Italiano</button><button type="button" class="language-option" data-lang="zh" role="menuitem">中文</button></div></div><div class="settings-menu-item settings-appearance-row"><div class="appearance-block"><div class="appearance-label" data-i18n="appearance">Appearance</div><button class="dark-mode-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode"><span class="toggle-track"><span class="toggle-thumb"></span></span><span class="toggle-mode-label">Light mode (default)</span></button></div></div><a href="/" role="menuitem" data-i18n="notifications">Notifications</a><a href="{% url 'account' %}" role="menuitem" data-i18n="account">Account</a></div></div>{% else %}<a class="nav-control" href="{% url 'login' %}">Sign in</a><a class="nav-control" href="{% url 'join' %}" data-i18n="request-contribute">Request to contribute</a>{% endif %}</nav></header><main>{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main><footer><a href="{% url 'hymn_guide' %}" data-i18n="hymn-guide">Hymn guide</a> · <a href="{% url 'licensing' %}">Fellowship &amp; sharing</a></footer>{% block scripts %}{% endblock %}<script>
   const translations = {
     en: {
       'compositions-nav': "Compositions",
       'hymn-guide': "Hymn guide",
-      'hero-title': "Hymns and spiritual songs",
-      'hero-body': "We write from what we have seen and experienced of Christ, seeking words that are true and poetic and tunes we can sing together.",
+      'hero-title': "Composing Songs and Hymns and Spiritual Songs",
+      'hero-body': "Composing in the body and for the body;\nfull of the word and the Spirit;\nand not without the cross.",
       'begin-song': "＋ Begin a hymn",
       'request-contribute': "Request to contribute",
       'browse-compositions': "Browse compositions",
@@ -296,8 +296,8 @@
     es: {
       'compositions-nav': "Composiciones",
       'hymn-guide': "Guía de himnos",
-      'hero-title': "Himnos y cánticos espirituales",
-      'hero-body': "Escribimos a partir de lo que hemos visto y experimentado de Cristo, buscando palabras fieles a la verdad y poéticas, y melodías que podamos cantar juntos.",
+      'hero-title': "Componer canciones, himnos y cánticos espirituales",
+      'hero-body': "Componer en el cuerpo y para el cuerpo;\nllenos de la palabra y del Espíritu;\ny no sin la cruz.",
       'begin-song': "＋ Comenzar un himno",
       'request-contribute': "Solicitar participar",
       'browse-compositions': "Explorar composiciones",
@@ -322,8 +322,8 @@
     fr: {
       'compositions-nav': "Compositions",
       'hymn-guide': "Guide des cantiques",
-      'hero-title': "Hymnes et cantiques spirituels",
-      'hero-body': "Nous écrivons à partir de ce que nous avons vu et expérimenté de Christ, en cherchant des paroles vraies et poétiques et des mélodies à chanter ensemble.",
+      'hero-title': "Composer des chants, des hymnes et des cantiques spirituels",
+      'hero-body': "Composer dans le corps et pour le corps ;\nremplis de la parole et de l’Esprit ;\net non sans la croix.",
       'begin-song': "＋ Commencer un cantique",
       'request-contribute': "Demander à contribuer",
       'browse-compositions': "Parcourir les compositions",
@@ -348,8 +348,8 @@
     de: {
       'compositions-nav': "Kompositionen",
       'hymn-guide': "Leitfaden für geistliche Lieder",
-      'hero-title': "Hymnen und geistliche Lieder",
-      'hero-body': "Wir schreiben aus dem, was wir von Christus gesehen und erfahren haben. Wir suchen wahre und poetische Worte und Melodien, die wir gemeinsam singen können.",
+      'hero-title': "Lieder, Hymnen und geistliche Lieder komponieren",
+      'hero-body': "Im Leib und für den Leib komponieren;\nvoll des Wortes und des Geistes;\nund nicht ohne das Kreuz.",
       'begin-song': "＋ Ein geistliches Lied beginnen",
       'request-contribute': "Mitwirkung beantragen",
       'browse-compositions': "Kompositionen ansehen",
@@ -374,8 +374,8 @@
     pl: {
       'compositions-nav': "Kompozycje",
       'hymn-guide': "Poradnik pisania hymnów",
-      'hero-title': "Hymny i pieśni duchowe",
-      'hero-body': "Piszemy o tym, co zobaczyliśmy i czego doświadczyliśmy w Chrystusie. Szukamy słów prawdziwych i poetyckich oraz melodii, które możemy śpiewać razem.",
+      'hero-title': "Tworzenie pieśni, hymnów i pieśni duchowych",
+      'hero-body': "Tworzyć w ciele i dla ciała;\nw pełni słowa i Ducha;\ni nie bez krzyża.",
       'begin-song': "＋ Rozpocznij hymn",
       'request-contribute': "Zgłoś chęć współtworzenia",
       'browse-compositions': "Przeglądaj kompozycje",
@@ -400,8 +400,8 @@
     it: {
       'compositions-nav': "Composizioni",
       'hymn-guide': "Guida agli inni",
-      'hero-title': "Inni e canti spirituali",
-      'hero-body': "Scriviamo a partire da ciò che abbiamo visto e sperimentato di Cristo, cercando parole vere e poetiche e melodie da cantare insieme.",
+      'hero-title': "Comporre canzoni, inni e canti spirituali",
+      'hero-body': "Comporre nel corpo e per il corpo;\npieni della parola e dello Spirito;\ne non senza la croce.",
       'begin-song': "＋ Inizia un inno",
       'request-contribute': "Chiedi di contribuire",
       'browse-compositions': "Sfoglia le composizioni",
@@ -426,8 +426,8 @@
     zh: {
       'compositions-nav': "作品",
       'hymn-guide': "诗歌创作指南",
-      'hero-title': "诗章和属灵的歌",
-      'hero-body': "我们从对基督的看见和经历出发，用真实而富有诗意的歌词和适合一同歌唱的曲调来表达。",
+      'hero-title': "创作诗歌、颂辞和属灵的歌",
+      'hero-body': "在身体里并为着身体创作；\n满有话语和那灵；\n也不离开十字架。",
       'begin-song': "＋ 开始创作一首诗歌",
       'request-contribute': "申请参与创作",
       'browse-compositions': "浏览作品",

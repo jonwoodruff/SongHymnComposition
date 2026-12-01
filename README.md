@@ -1,4 +1,4 @@
-# Song & Hymn
+# One Achord
 
 A first local implementation of a public, collaborative song and hymn writing website. Built with Python 3.12+ and Django 6.0; SQLite is used for local development. Pages are generated on the server, with JavaScript for melody editing and playback.
 
