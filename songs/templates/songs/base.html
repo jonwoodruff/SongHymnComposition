@@ -265,7 +265,7 @@
   body.dark-mode .presence {
     color: var(--muted);
   }
-</style></head><body><header><a class="brand" href="/" aria-label="One Achord"><span class="brand-wordmark" aria-hidden="true"></span></a><nav class="header-nav" aria-label="Main navigation"><a class="nav-control" href="/?stage=published" data-i18n="songbook">Songbook</a><a class="nav-control" href="/" data-i18n="compositions-nav">Compositions</a><a class="nav-control" href="{% url 'hymn_guide' %}" data-i18n="hymn-guide">Composition Guide</a>{% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-control sign-out" aria-label="Sign out of {{ user.username }}"><strong data-i18n="sign-out">Sign out</strong><small class="sign-out-user" data-username="{{ user.username }}">of {{ user.username }}</small></button></form><div class="settings-wrapper"><button class="settings-toggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-menu"><svg class="settings-icon" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M53.4 35.5V28.5L49 27.7L47.3 22.8L50.8 18.5L45.9 13.6L41.6 17.1L36.7 15.4L35.9 11L32 7.5L28.1 11L27.3 15.4L22.4 17.1L18.1 13.6L13.2 18.5L16.7 22.8L15 27.7L10.6 28.5V35.5L15 36.3L16.7 41.2L13.2 45.5L18.1 50.4L22.4 46.9L27.3 48.6L28.1 53L32 56.5L35.9 53L36.7 48.6L41.6 46.9L45.9 50.4L50.8 45.5L47.3 41.2L49 36.3L53.4 35.5ZM32 22.4a9.6 9.6 0 1 1 0 19.2 9.6 9.6 0 0 1 0-19.2Z"/></svg></button><div id="settings-menu" class="settings-menu" role="menu" aria-label="Settings menu"><div class="settings-menu-title" data-i18n="settings-title">Settings</div><div class="settings-menu-item settings-language-item"><button class="settings-submenu-toggle" type="button" aria-expanded="false" aria-controls="language-options"><span data-i18n="language-label">Language</span><span class="chevron chevron-up" aria-hidden="true"></span></button><div id="language-options" class="language-options" role="menu"><button type="button" class="language-option" data-lang="en" role="menuitem">English</button><button type="button" class="language-option" data-lang="es" role="menuitem">Español</button><button type="button" class="language-option" data-lang="fr" role="menuitem">Français</button><button type="button" class="language-option" data-lang="de" role="menuitem">Deutsch</button><button type="button" class="language-option" data-lang="pl" role="menuitem">Polski</button><button type="button" class="language-option" data-lang="it" role="menuitem">Italiano</button><button type="button" class="language-option" data-lang="zh" role="menuitem">中文</button></div></div><div class="settings-menu-item settings-appearance-row"><div class="appearance-block"><div class="appearance-label" data-i18n="appearance">Appearance</div><button class="dark-mode-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode"><span class="toggle-track"><span class="toggle-thumb"></span></span><span class="toggle-mode-label">Light mode (default)</span></button></div></div><a href="/" role="menuitem" data-i18n="notifications">Notifications</a><a href="{% url 'account' %}" role="menuitem" data-i18n="account">Account</a></div></div>{% else %}<a class="nav-control" href="{% url 'login' %}">Sign in</a><a class="nav-control" href="{% url 'join' %}" data-i18n="request-contribute">Request to contribute</a>{% endif %}</nav></header><main>{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main><footer><a href="{% url 'hymn_guide' %}" data-i18n="hymn-guide">Composition Guide</a> · <a href="{% url 'licensing' %}">Fellowship &amp; sharing</a></footer>{% block scripts %}{% endblock %}<script>
+</style></head><body><header><a class="brand" href="/" aria-label="One Achord"><span class="brand-wordmark" aria-hidden="true"></span></a><nav class="header-nav" aria-label="Main navigation"><a class="nav-control" href="/?stage=published" data-i18n="songbook">Songbook</a><a class="nav-control" href="/" data-i18n="compositions-nav">Compositions</a><a class="nav-control" href="{% url 'hymn_guide' %}" data-i18n="hymn-guide">Composition Guide</a>{% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-control sign-out" aria-label="Sign out of {{ user.username }}"><strong data-i18n="sign-out">Sign out</strong><small class="sign-out-user" data-username="{{ user.username }}">of {{ user.username }}</small></button></form><div class="settings-wrapper"><button class="settings-toggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-menu"><svg class="settings-icon" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M53.4 35.5V28.5L49 27.7L47.3 22.8L50.8 18.5L45.9 13.6L41.6 17.1L36.7 15.4L35.9 11L32 7.5L28.1 11L27.3 15.4L22.4 17.1L18.1 13.6L13.2 18.5L16.7 22.8L15 27.7L10.6 28.5V35.5L15 36.3L16.7 41.2L13.2 45.5L18.1 50.4L22.4 46.9L27.3 48.6L28.1 53L32 56.5L35.9 53L36.7 48.6L41.6 46.9L45.9 50.4L50.8 45.5L47.3 41.2L49 36.3L53.4 35.5ZM32 22.4a9.6 9.6 0 1 1 0 19.2 9.6 9.6 0 0 1 0-19.2Z"/></svg></button><div id="settings-menu" class="settings-menu" role="menu" aria-label="Settings menu"><div class="settings-menu-title" data-i18n="settings-title">Settings</div><div class="settings-menu-item settings-language-item"><button class="settings-submenu-toggle" type="button" aria-expanded="false" aria-controls="language-options"><span data-i18n="language-label">Language</span><span class="chevron chevron-up" aria-hidden="true"></span></button><div id="language-options" class="language-options" role="menu"><button type="button" class="language-option" data-lang="en" role="menuitem">English</button><button type="button" class="language-option" data-lang="es" role="menuitem">Español</button><button type="button" class="language-option" data-lang="fr" role="menuitem">Français</button><button type="button" class="language-option" data-lang="de" role="menuitem">Deutsch</button><button type="button" class="language-option" data-lang="pl" role="menuitem">Polski</button><button type="button" class="language-option" data-lang="it" role="menuitem">Italiano</button><button type="button" class="language-option" data-lang="zh" role="menuitem">中文</button></div></div><div class="settings-menu-item settings-appearance-row"><div class="appearance-block"><div class="appearance-label" data-i18n="appearance">Appearance</div><button class="dark-mode-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode"><span class="toggle-track"><span class="toggle-thumb"></span></span><span class="toggle-mode-label">Light mode (default)</span></button></div></div><a href="{% url 'account' %}" role="menuitem" data-i18n="account">Account</a></div></div>{% else %}<a class="nav-control" href="{% url 'login' %}">Sign in</a><a class="nav-control" href="{% url 'join' %}" data-i18n="request-contribute">Request to contribute</a>{% endif %}</nav></header><main>{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main><footer><a href="{% url 'hymn_guide' %}" data-i18n="hymn-guide">Composition Guide</a> · <a href="{% url 'licensing' %}">Fellowship &amp; sharing</a></footer>{% block scripts %}{% endblock %}<script>
   const translations = {
     en: {
       'compositions-nav': "Compositions",
@@ -285,7 +285,6 @@
       'appearance': 'Appearance',
       'dark-mode': 'Dark mode',
       'light-mode-default': 'Light mode (default)',
-      'notifications': 'Notifications',
       'account': 'Account',
       'compositions': 'compositions',
       'all-compositions': 'All compositions',
@@ -312,7 +311,6 @@
       'appearance': 'Apariencia',
       'dark-mode': 'Modo oscuro',
       'light-mode-default': 'Modo claro (predeterminado)',
-      'notifications': 'Notificaciones',
       'account': 'Cuenta',
       'compositions': 'composiciones',
       'all-compositions': 'Todas las composiciones',
@@ -339,7 +337,6 @@
       'appearance': 'Apparence',
       'dark-mode': 'Mode sombre',
       'light-mode-default': 'Mode clair (par défaut)',
-      'notifications': 'Notifications',
       'account': 'Compte',
       'compositions': 'compositions',
       'all-compositions': 'Toutes les compositions',
@@ -366,7 +363,6 @@
       'appearance': 'Aussehen',
       'dark-mode': 'Dunkelmodus',
       'light-mode-default': 'Hellmodus (Standard)',
-      'notifications': 'Benachrichtigungen',
       'account': 'Konto',
       'compositions': 'Kompositionen',
       'all-compositions': 'Alle Kompositionen',
@@ -393,7 +389,6 @@
       'appearance': 'Wygląd',
       'dark-mode': 'Tryb ciemny',
       'light-mode-default': 'Tryb jasny (domyślny)',
-      'notifications': 'Powiadomienia',
       'account': 'Konto',
       'compositions': 'kompozycje',
       'all-compositions': 'Wszystkie kompozycje',
@@ -420,7 +415,6 @@
       'appearance': 'Aspetto',
       'dark-mode': 'Modalità scura',
       'light-mode-default': 'Modalità chiara (predefinita)',
-      'notifications': 'Notifiche',
       'account': 'Account',
       'compositions': 'composizioni',
       'all-compositions': 'Tutte le composizioni',
@@ -447,7 +441,6 @@
       'appearance': '外观',
       'dark-mode': '深色模式',
       'light-mode-default': '浅色模式（默认）',
-      'notifications': '通知',
       'account': '账户',
       'compositions': '作品',
       'all-compositions': '全部作品',
