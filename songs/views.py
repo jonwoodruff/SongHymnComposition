@@ -1,16 +1,24 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction, OperationalError
+from django.db import connection, transaction, OperationalError
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_safe
 from django.template.loader import render_to_string
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Song, Membership, Part, Revision, AuditEvent
 from .forms import JoinForm, SongForm, AgreementForm
 from .policy import AGREEMENT_VERSION, FELLOWSHIP_TEXT, LICENSE_TEXT
 from .workflow import role, can_edit, count, act
+
+@require_safe
+def health(request):
+    with connection.cursor() as cursor:
+        cursor.execute('SELECT 1')
+    return HttpResponse('OK', content_type='text/plain')
+
 
 def index(request):
     songs=Song.objects.select_related('author').order_by('-updated')

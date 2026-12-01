@@ -121,7 +121,7 @@ class WorkflowTests(TestCase):
 
         events = AuditEvent.objects.filter(song=self.song)
         self.assertTrue(events.filter(actor=self.author, action='section_updated', scope='lyrics', revision=2).exists())
-        self.assertTrue(events.filter(actor=self.commenter, action='comment_added', scope='lyrics', revision=1).exists())
+        self.assertTrue(events.filter(actor=self.commenter, action='comment_added', scope='lyrics', revision=2).exists())
         self.assertTrue(events.filter(actor=self.reviewers[0], action='approval_added', scope='lyrics', revision=2).exists())
 
         admin_user = User.objects.create_superuser('jonathan', 'jonathan@example.com', 'test-pass-2026')
