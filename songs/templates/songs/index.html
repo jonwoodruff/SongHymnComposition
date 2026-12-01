@@ -1,13 +1,12 @@
 {% extends 'songs/base.html' %}
-{% block title %}{% if songbook %}Songbook{% else %}Composing Songs and Hymns and Spiritual Songs{% endif %} · One Achord{% endblock %}
+{% block title %}{% if songbook %}Songbook{% else %}Songs, Hymns, and Spiritual Songs{% endif %} · One Achord{% endblock %}
 {% block content %}
 <section class="hero">
   {% if songbook %}
   <h1 data-i18n="songbook">Songbook</h1>
   <p class="lead" data-i18n="songbook-intro">Published hymns and spiritual songs to sing together.</p>
   {% else %}
-  <p class="eyebrow" data-i18n="compositions-nav">Compositions</p>
-  <h1 data-i18n="hero-title">Composing Songs and Hymns and Spiritual Songs</h1>
+  <h1 data-i18n="hero-title">Songs, Hymns, and Spiritual Songs</h1>
   <p class="lead" data-i18n="hero-body">Composing in the body and for the body;<br>full of the word and the Spirit;<br>and not without the cross.</p>
   {% if can_create %}
   <a class="button" href="{% url 'create' %}" data-i18n="begin-song">＋ Begin a hymn</a>
