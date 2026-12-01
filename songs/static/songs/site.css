@@ -13,3 +13,5 @@ button:not(:disabled):hover,button:not(:disabled):focus-visible,.button:hover,.b
 .guide-example-source { display: block; font-size: .85em; font-weight: normal; }
 .guide-example { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 1.5rem; }
 .guide-example th, .guide-example td { border: 1px solid var(--line); padding: .65rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+
+.hero-kicker { font-size: 24px; }
