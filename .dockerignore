@@ -1,0 +1,11 @@
+**
+!requirements.txt
+!manage.py
+!config/
+!config/**
+!songs/
+!songs/**
+!scripts/
+!scripts/**
+**/__pycache__/
+**/*.pyc

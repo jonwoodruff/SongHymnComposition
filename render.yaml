@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: song-and-hymn
+    runtime: docker
+    branch: main
+    region: frankfurt
+    plan: 0.5c-512mb
+    autoDeployTrigger: off
+    preDeployCommand: python manage.py migrate --noinput
+    healthCheckPath: /healthz/
+    disk:
+      name: recordings
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MEDIA_ROOT
+        value: /var/data/media
+      - key: DATABASE_URL
+        fromDatabase:
+          name: song-and-hymn-db
+          property: connectionString
+
+databases:
+  - name: song-and-hymn-db
+    region: frankfurt
+    plan: 0.1c-256mb
+    postgresMajorVersion: "17"
+    ipAllowList: []

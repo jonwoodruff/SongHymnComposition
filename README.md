@@ -104,6 +104,6 @@ Tests exercise approvals, independence from the author, role restrictions, lock 
 
 ## Before public hosting
 
-This is a local foundation, not a deployed service. Hosting configuration, HTTPS, email verification and password-reset delivery, login/application throttling, database backups, and production asset serving remain to be configured. Set `DEBUG=0`, a private `SECRET_KEY`, and explicit `ALLOWED_HOSTS` for deployment. Use PostgreSQL before supporting concurrent writers in production: workflow transactions use row locking, which SQLite does not implement. Configure secure session/CSRF cookies with HTTPS at deployment.
+The [Render deployment guide](docs/render.md) covers the Blueprint, PostgreSQL, persistent recording storage, and first admin account. Local development still defaults to SQLite. Email verification, password-reset delivery, and login/application throttling are outside the hosting configuration.
 
 Other follow-up work includes a richer score editor, revision comparisons and annotation navigation, resolving critical review issues, membership notification emails, search, published song print layouts, the public “we sang this” count, and richer contributor attribution. The content licensing policy does not assign a software licence to the project code.
